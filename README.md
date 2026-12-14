@@ -1,72 +1,89 @@
-# CursorAwake
-
-A macOS 14+ menu bar app and CLI for one local session. Choose display sleep prevention on its own or add periodic pointer movement while idle.
-
-<p>
-  <img src="docs/ready.png" alt="Ready to run until stopped" width="290">
-  <img src="docs/active.png" alt="Countdown and next movement" width="290">
-  <img src="docs/settings.png" alt="Session settings" width="290">
+<p align="center">
+  <img src="docs/overview.png" width="100%" alt="CursorAwake for macOS. A one-hour session started in the terminal appears in the menu bar with 42 minutes left.">
 </p>
 
-The previews use sample session data.
-
-### Day cycle
-
-<p>
-  <img src="docs/sunrise.png" alt="Sunrise at the start" width="212">
-  <img src="docs/noon.png" alt="Midday halfway through" width="212">
-  <img src="docs/sunset.png" alt="Sunset near the end" width="212">
-  <img src="docs/night.png" alt="Moon and stars after the session" width="212">
+<p align="center">
+  <a href="https://github.com/leue21/cursorawake/releases/latest"><strong>Download for Apple Silicon</strong></a> ·
+  <a href="#install-with-homebrew">Homebrew</a> ·
+  <a href="#cli">CLI</a> ·
+  <a href="#configuration">Configuration</a> ·
+  <a href="https://github.com/leue21/cursorawake/issues">Report a bug</a>
 </p>
 
-Timed sessions move from sunrise through midday to night. Sunset warms over the final five minutes or the last quarter of a short session, whichever is shorter. **Until stopped** shows night while idle and midday light with drifting clouds while active. Pausing freezes the landscape. Resuming catches up with the timer. Reduce Motion disables drifting clouds and animated transitions.
+# CursorAwake for macOS
 
-## Quick start
+Keep your Mac awake during a presentation, a long build, or a screen share. Start a timer in the **menu bar** or **terminal** and change it from either one. CursorAwake is a native Swift app for macOS 14 Sonoma or later.
 
-[Download the Apple Silicon build](https://github.com/leue21/cursorawake/releases/latest) for macOS 14 or later. Extract the ZIP and keep the app and CLI together. From the extracted directory, run `open CursorAwake.app`.
+- **Keep awake only** prevents idle display sleep. No Accessibility permission needed.
+- **Optional mouse jiggler** moves your pointer a few points and back when idle. Movement pauses when you use your Mac.
+- **Session controls** let you change the time remaining, stop on battery power, or limit sessions to working hours.
 
-Version 0.2.0 is ad hoc signed and has not been notarized by Apple. Gatekeeper may block a downloaded copy. To verify the download, place the accompanying checksum file next to the ZIP and run `shasum -a 256 -c CursorAwake-0.2.0-arm64.zip.sha256`.
+## Install with Homebrew
 
-### Build from source
-
-From source, use Xcode's Swift toolchain and an Apple Development signing identity.
+The [Homebrew cask](https://github.com/leue21/homebrew-tap/blob/main/Casks/cursorawake.rb) installs both the app and `cursorawake` on Apple Silicon.
 
 ```sh
-git clone https://github.com/leue21/cursorawake.git
-cd cursorawake
-make build
-open CursorAwake.app
-./cursorawake status --json
+brew install --cask leue21/tap/cursorawake
+open -a CursorAwake
 ```
 
-Without a development certificate, use `make SIGNING_IDENTITY=- build`. Ad hoc builds may lose Accessibility approval after recompilation. For a packaged build keep the app beside the CLI or install the app in Applications.
+If Homebrew asks you to trust the tap, review the cask above. To trust just this cask, run `brew trust --cask leue21/tap/cursorawake` and retry the install.
 
-Open Settings with Cmd+, in the popover. Use **Keep awake only** for display sleep prevention without Accessibility access. Pointer mode requires approving the app in macOS settings and passing its movement test. Movement pauses during input. Verification checks the pointer coordinates. The app does not read Teams presence.
+**Prefer a ZIP?** [Download CursorAwake 0.2.0](https://github.com/leue21/cursorawake/releases/download/v0.2.0/CursorAwake-0.2.0-arm64.zip) and its [SHA-256 checksum](https://github.com/leue21/cursorawake/releases/download/v0.2.0/CursorAwake-0.2.0-arm64.zip.sha256). Run `shasum -a 256 -c CursorAwake-0.2.0-arm64.zip.sha256` in the download directory. Extract the ZIP and keep the app beside the CLI or move the app to Applications.
 
-The menu bar icon is outlined when idle and filled during a session. Secondary activation opens a quick menu with presets, resume, stop and quit. Enable the optional Control+Option+Command+A global toggle under General. Launch at login is managed by macOS and may require approval in Login Items.
+Version 0.2.0 is ad hoc signed and has not been notarized by Apple. Gatekeeper may block downloaded builds. You can also [build from source](#build-from-source).
+
+## Your first session
+
+1. Open CursorAwake. In the popover, use `Cmd+,` for Settings.
+2. Enable **Keep awake only** for display sleep prevention. For pointer movement, grant Accessibility access and run the built-in movement test.
+3. Choose a preset and start. Select another duration at any time to reset the countdown, or choose **∞** to run until stopped.
+
+<p align="center">
+  <img src="docs/day-cycle.gif" width="300" alt="Accelerated one-hour timer showing sunrise, midday, sunset and night">
+  &nbsp;
+  <img src="docs/settings.png" width="258" alt="Session settings for pointer distance, interval, idle delay, duration and presets">
+</p>
+
+The accelerated preview uses sample data. [Sunrise](docs/sunrise.png) gives way to [midday](docs/noon.png), [sunset](docs/sunset.png), and [night](docs/night.png). Reduce Motion disables the transitions. The screenshots show the current source. The refreshed icons and night scene for idle unlimited sessions came after v0.2.0.
+
+### Read the menu bar at a glance
+
+<img src="docs/menu-icons.png" width="240" alt="Idle, active, paused and error symbols on light and dark menu bars">
+
+From left to right, the icons mean **idle**, **active**, **paused**, and **error**. The quick menu offers presets and session controls. Under General, you can show time remaining, launch at login, or enable `Control+Option+Command+A` to toggle a session.
 
 ## CLI
+
+Start a 30-minute session, extend it to two hours from now, then check the result.
 
 ```sh
 cursorawake start 30m
 cursorawake duration 2h
-cursorawake duration forever
-cursorawake status
 cursorawake status --json
 cursorawake stop
-cursorawake start 2h
-cursorawake toggle
-cursorawake start forever
-cursorawake stop
-cursorawake 15                 # foreground, Ctrl+C to stop
-cursorawake config edit        # $EDITOR or nvim
-cursorawake --init             # create missing config
-cursorawake --config           # show effective settings
 ```
 
-During a session, choose any preset or run `cursorawake duration 15m` to set the remaining time from now. Selecting the same preset resets its countdown. Use ∞ or `duration forever` to remove the deadline. The session ID, pause state and movement schedule stay intact. The landscape follows the new timer. CLI changes apply only to the active session.
+| Command | Effect |
+| --- | --- |
+| `cursorawake 15` | Run for 15 minutes in the foreground. Interrupt with `Ctrl+C`. |
+| `cursorawake start forever` | Start without a deadline. |
+| `cursorawake duration forever` | Remove the current deadline without restarting. |
+| `cursorawake toggle` | Start or stop from a shortcut or script. |
+| `cursorawake status` | Print the current state and remaining time. |
+| `cursorawake config edit` | Edit settings with `$EDITOR` or Neovim. |
+| `cursorawake --init` | Create the configuration file if missing. |
+| `cursorawake --config` | Print the path and effective settings. |
 
-Start and toggle launch the app in the background if necessary. The CLI uses a local message port scoped to the login and config file. Status and stop can run without launching the app. Only one session runs per configuration. Explicit durations override the selected preset for one session. Bare durations and no arguments wait in the foreground. Durations accept 1–1440 minutes or 1–24 whole hours.
+Start and toggle launch the app in the background if needed. The app and CLI share a local session per configuration. Durations accept 1–1440 minutes or 1–24 whole hours. A duration change keeps the session ID, movement schedule, and pause state intact.
+
+## Common questions
+
+**When should I use this instead of `caffeinate`?** The built-in `caffeinate -di` works for a simple keep-awake task. CursorAwake adds a visible countdown, a shared CLI, saved presets, battery rules, and optional idle pointer movement.
+
+**What happens when I lock my Mac?** The app pauses pointer movement and releases sleep prevention. Resume manually or enable resume on unlock. The countdown continues while the Mac is awake.
+
+**Does CursorAwake control Microsoft Teams or Slack presence?** No. It checks whether the pointer moved and returned. It does not read or set your status in other apps.
 
 ## Configuration
 
@@ -97,7 +114,24 @@ preset_4 = 120
 - Battery mode prevents new sessions on battery and stops a running session when unplugged.
 - Working hours limit manual sessions to a daily local-time window. The end is exclusive. Overnight windows work, and equal hours allow all day. The schedule never starts a session.
 - Four timed presets accept 1–1440 minutes. The fifth always means until stopped. Remembered selections are stored separately from the file.
-- Updates are opt-in. A standard Apple Silicon Homebrew install can run `brew upgrade --cask leue21/tap/cursorawake` manually or automatically when stopped, at launch and then daily. Reopen the app after an upgrade. Local development builds skip upgrades. The cask must be published first.
+- Updates are opt-in. A standard Apple Silicon Homebrew install can run `brew upgrade --cask leue21/tap/cursorawake` manually or automatically when stopped, at launch and then daily. Reopen the app after an upgrade. Local development builds skip upgrades.
+
+## Build from source
+
+With Xcode’s Swift toolchain installed, run the following for a local ad hoc build.
+
+```sh
+git clone https://github.com/leue21/cursorawake.git
+cd cursorawake
+make SIGNING_IDENTITY=- build
+open CursorAwake.app
+./cursorawake status --json
+```
+
+If you have an Apple Development certificate, use `make build` for a stable signing identity. Recompiling an ad hoc build may invalidate Accessibility approval.
+
+<details>
+<summary>Developer checks and release packaging</summary>
 
 ## Development
 
@@ -119,3 +153,5 @@ The CI workflow checks and packages changes without publishing. The signed relea
 For local distribution builds use `make RELEASE_IDENTITY="Developer ID Application" NOTARY_PROFILE=CursorAwake release` with a configured notarytool profile. The package script submits the ZIP, staples the app, verifies the extracted signatures, minimum OS and Gatekeeper assessment, and calculates the final checksum. The arm64 cask uses `GITHUB_REPOSITORY` or defaults to `leue21/cursorawake`.
 
 Verify the notarized download on a clean Mac, including first launch, permission approval and revocation, locking, login, battery transitions and stop. Publish the matching ZIP before placing the generated `dist/cursorawake.rb` in `Casks/` in the Homebrew tap. Once published, install with `brew install --cask leue21/tap/cursorawake`. Test a real upgrade from the prior version.
+
+</details>

@@ -5,14 +5,23 @@ struct AppIcon: View {
     var body: some View {
         ZStack {
             LinearGradient(
-                colors: [Color.indigo, Color(red: 0.08, green: 0.09, blue: 0.25)], startPoint: .top,
-                endPoint: .bottom)
-            Horizon(light: Daylight(phase: 0.07))
-                .frame(width: 210, height: 115)
-                .offset(x: -19, y: 4)
-            Image(systemName: "cursorarrow")
-                .font(.system(size: 57, weight: .bold)).foregroundStyle(.white)
-                .shadow(color: .black.opacity(0.4), radius: 3, y: 2).offset(x: -11, y: 3)
+                colors: [
+                    Color(red: 0.52, green: 0.48, blue: 1),
+                    Color(red: 0.33, green: 0.28, blue: 0.91),
+                    Color(red: 0.22, green: 0.16, blue: 0.68),
+                ],
+                startPoint: .topLeading, endPoint: .bottomTrailing)
+            Canvas { context, _ in
+                context.translateBy(x: 11, y: 12)
+                context.scaleBy(x: 4.15, y: 4.15)
+                context.drawLayer { layer in
+                    layer.addFilter(.shadow(color: .black.opacity(0.18), radius: 0.7, y: 0.6))
+                    layer.fill(Path(PointerMark.outline()), with: .color(.white))
+                }
+                context.stroke(
+                    Path(PointerMark.rays()), with: .color(Color(red: 1, green: 0.87, blue: 0.49)),
+                    style: StrokeStyle(lineWidth: 1.45, lineCap: .round))
+            }
         }
         .frame(width: 100, height: 100)
         .clipShape(RoundedRectangle(cornerRadius: 23, style: .continuous))

@@ -17,9 +17,9 @@ build: cursorawake $(APP)/Contents/MacOS/CursorAwake
 cursorawake: $(CLI_SOURCES) Makefile
 	$(SWIFT) $(CLI_SOURCES) -o $@
 
-.build/CursorAwake.icns: App/Horizon.swift scripts/Icon/main.swift Makefile
+.build/CursorAwake.icns: App/PointerMark.swift scripts/Icon/main.swift Makefile
 	mkdir -p .build/CursorAwake.iconset
-	$(SWIFT) App/Horizon.swift scripts/Icon/main.swift -o .build/icon
+	$(SWIFT) App/PointerMark.swift scripts/Icon/main.swift -o .build/icon
 	.build/icon .build/CursorAwake.iconset
 	iconutil -c icns .build/CursorAwake.iconset -o $@
 

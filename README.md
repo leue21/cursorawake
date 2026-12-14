@@ -19,7 +19,7 @@ The previews use sample session data.
   <img src="docs/night.png" alt="Moon and stars after the session" width="212">
 </p>
 
-Timed sessions move from sunrise through midday to night. Sunset warms over the final five minutes or the last quarter of a short session, whichever is shorter. Until stopped always shows midday light with drifting clouds while active. Pausing freezes the landscape. Resuming catches up with the timer. Reduce Motion disables drifting clouds and animated transitions.
+Timed sessions move from sunrise through midday to night. Sunset warms over the final five minutes or the last quarter of a short session, whichever is shorter. **Until stopped** shows night while idle and midday light with drifting clouds while active. Pausing freezes the landscape. Resuming catches up with the timer. Reduce Motion disables drifting clouds and animated transitions.
 
 ## Quick start
 

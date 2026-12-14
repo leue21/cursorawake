@@ -26,7 +26,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, Obse
         light.drift = scene.drift
         return light
     }
-    var showNight: Bool { finished && minutes != 0 }
+    var showNight: Bool { !running && (finished || minutes == 0) }
     @Published var finished = false
     @Published var sceneVisible = false
     @Published var running = false

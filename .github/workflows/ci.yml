@@ -1,0 +1,14 @@
+name: Check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  macos:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - run: make SIGNING_IDENTITY=- release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CursorAwake-local
+          path: dist/

@@ -11,7 +11,7 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp .build/CursorAwake.icns "$app/Contents/Resources/"
 cp -R docs "$root/"
 cp App/Info.plist "$app/Contents/"
-cp README.md "$root/"
+cp LICENSE README.md "$root/"
 compile() {
     swiftc -target "$TARGET" -O -whole-module-optimization -warnings-as-errors -module-cache-path "$work/cache" "$@"
 }
@@ -33,6 +33,7 @@ else
 fi
 ditto -x -k "$work/$name.zip" "$work/check"
 extracted="$work/check/$name"
+cmp LICENSE "$extracted/LICENSE"
 codesign --verify --strict "$extracted/CursorAwake.app"
 codesign --verify --strict "$extracted/cursorawake"
 for binary in "$extracted/cursorawake" "$extracted/CursorAwake.app/Contents/MacOS/CursorAwake"; do

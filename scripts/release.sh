@@ -1,5 +1,21 @@
 #!/bin/sh
 set -eu
+case "${1:-}" in
+    local)
+        RELEASE_IDENTITY=-
+        NOTARY_PROFILE=
+        ;;
+    preflight|release)
+        : "${RELEASE_IDENTITY:?Set RELEASE_IDENTITY to a Developer ID Application identity}"
+        : "${NOTARY_PROFILE:?Set NOTARY_PROFILE to a notarytool keychain profile}"
+        if [ "$RELEASE_IDENTITY" = - ]; then
+            echo "Ad hoc signing is only available with make package" >&2
+            exit 1
+        fi
+        if [ "$1" = preflight ]; then exit 0; fi
+        ;;
+    *) echo "Use make package or make release" >&2; exit 1 ;;
+esac
 version=$(plutil -extract CFBundleShortVersionString raw App/Info.plist)
 name="CursorAwake-$version-$(uname -m)"
 mkdir -p dist .build
@@ -18,11 +34,15 @@ compile() {
 compile Core.swift Config.swift Shared.swift App/*.swift -o "$app/Contents/MacOS/CursorAwake"
 compile Core.swift Config.swift Shared.swift CLI/main.swift -o "$root/cursorawake"
 for item in "$app" "$root/cursorawake"; do
-    codesign --force --options runtime --sign "${RELEASE_IDENTITY:--}" "$item"
+    if [ "$1" = release ]; then
+        codesign --force --options runtime --timestamp --sign "$RELEASE_IDENTITY" "$item"
+        codesign -dv --verbose=4 "$item" 2>&1 | grep -q '^Authority=Developer ID Application:'
+    else
+        codesign --force --options runtime --sign - "$item"
+    fi
     codesign --verify --strict "$item"
 done
 if [ -n "${NOTARY_PROFILE:-}" ]; then
-    codesign -dv --verbose=4 "$app" 2>&1 | grep -q '^Authority=Developer ID Application:'
     ditto --norsrc -c -k --keepParent "$root" "$work/submit.zip"
     xcrun notarytool submit "$work/submit.zip" --keychain-profile "$NOTARY_PROFILE" --wait
     xcrun stapler staple "$app"

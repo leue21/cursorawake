@@ -11,7 +11,13 @@ defer { try? FileManager.default.removeItem(at: directory) }
 let app = NSApplication.shared
 _ = app.setActivationPolicy(.prohibited)
 let model = Controller()
+model.allowed = false
+assert(!model.ready)
+model.verified = true
+assert(model.ready, "A verified round trip should work when preflight reports no access")
+model.verified = false
 model.allowed = true
+assert(!model.ready, "Permission alone cannot verify movement")
 model.reloadConfig()
 let host = NSHostingController(
     rootView: Panel(model: model).background(Color(nsColor: .windowBackgroundColor)))

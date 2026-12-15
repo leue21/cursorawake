@@ -18,7 +18,7 @@ struct Config: Equatable {
     var remember = 1
     var shortcut = 0
     var battery = 0
-    var resume = 0
+    var resume = 1
     var hours = 0
     var updates = 0
     var startHour = 9

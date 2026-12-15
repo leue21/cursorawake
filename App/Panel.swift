@@ -16,7 +16,6 @@ struct Panel: View {
     }
     private var action: String {
         if ready { return model.running ? "Stop session" : "Start session" }
-        if !model.allowed { return "Open Accessibility Settings" }
         return "Test pointer movement"
     }
 
@@ -56,7 +55,6 @@ struct Panel: View {
     private var title: String {
         if model.paused { return "Session paused" }
         if model.config.awakeOnly == 1 { return "Keep awake only" }
-        if !model.allowed { return "Allow pointer control" }
         if !model.verified { return "Check pointer movement" }
         if model.running { return model.nextMove.map { "Next movement in \($0)s" } ?? "Waiting for idle" }
         return "Pointer verified"
@@ -66,7 +64,6 @@ struct Panel: View {
         if model.paused { return "Sleep prevention and movement are paused." }
         if !model.running && !model.message.isEmpty { return model.message }
         if model.config.awakeOnly == 1 { return "Display sleep prevention without pointer movement." }
-        if !model.allowed { return "Enable CursorAwake in Accessibility, then return here." }
         if !model.verified { return "Keep the pointer still while it moves 20 points and back." }
         if model.running, let last = model.lastMove {
             return "Last move " + last.formatted(date: .omitted, time: .standard)
@@ -126,14 +123,15 @@ struct Panel: View {
                     }
                 }.frame(minHeight: 46, alignment: .top)
             }.padding(.horizontal, 5)
+            if !ready && !model.allowed {
+                Button("Request pointer access", action: model.authorize).buttonStyle(.link)
+            }
             if let error = model.configError {
                 Text(error).font(.caption).foregroundStyle(.red)
             }
             Button {
                 if ready {
                     model.toggle()
-                } else if !model.allowed {
-                    model.authorize()
                 } else {
                     model.test()
                 }
@@ -142,7 +140,7 @@ struct Panel: View {
                     action,
                     systemImage: ready
                         ? model.running ? "stop.fill" : "play.fill"
-                        : model.allowed ? "cursorarrow" : "lock.open.fill"
+                        : "cursorarrow"
                 )
                 .font(.system(size: 14, weight: .semibold)).frame(maxWidth: .infinity).padding(.vertical, 9)
                 .foregroundStyle(.white)

@@ -50,7 +50,8 @@ func hasPointerAccess() -> Bool {
 }
 
 func verifyMovement(distance: CGFloat) -> Bool {
-    guard hasPointerAccess(), !dragging(),
+    // macOS enforces event posting. Verify both positions even when preflight is inconclusive.
+    guard !dragging(),
         let point = CGEvent(source: nil)?.location
     else { return false }
     var display = CGDirectDisplayID()
@@ -163,7 +164,7 @@ final class Session {
         case .move:
             guard system.move(CGFloat(schedule.config.distance)) else {
                 stop()
-                error = "Movement unverified. Check Accessibility and retry."
+                error = "Movement failed. Check pointer access and retry."
                 return
             }
             lastMove = Date()

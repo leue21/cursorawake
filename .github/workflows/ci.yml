@@ -7,7 +7,7 @@ jobs:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
-      - run: make SIGNING_IDENTITY=- release
+      - run: make SIGNING_IDENTITY=- package
       - uses: actions/upload-artifact@v4
         with:
           name: CursorAwake-local

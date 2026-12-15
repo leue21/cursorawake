@@ -11,7 +11,7 @@ TEST_SOURCES = Tests/main.swift Tests/SessionTests.swift
 SOURCES = $(APP_SOURCES) CLI/main.swift $(TEST_SOURCES) Tests/UI/main.swift scripts/Icon/main.swift
 
 .DELETE_ON_ERROR:
-.PHONY: build test ui-test check format release
+.PHONY: build test ui-test check format package release
 build: cursorawake $(APP)/Contents/MacOS/CursorAwake
 
 cursorawake: $(CLI_SOURCES) Makefile
@@ -54,5 +54,10 @@ check: test ui-test
 	sh Tests/control.sh
 	xcrun swift-format lint --strict $(SOURCES)
 
-release: check
-	sh scripts/release.sh
+package: check
+	sh scripts/release.sh local
+
+release:
+	sh scripts/release.sh preflight
+	$(MAKE) check
+	sh scripts/release.sh release

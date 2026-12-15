@@ -38,7 +38,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, Obse
     @Published var updateMessage = ""
     @Published var editing = false
     @Published var login = SMAppService.mainApp.status == .enabled
-    var ready: Bool { config.awakeOnly == 1 || (allowed && verified) }
+    var ready: Bool { config.awakeOnly == 1 || verified }
     var mode: String { config.awakeOnly == 1 ? "awake" : "pointer" }
     private var status: Status {
         Status(
@@ -214,7 +214,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, Obse
 
     func test() {
         verified = verifyMovement(distance: 20)
-        UserDefaults.standard.set(verified, forKey: "verified")
+        UserDefaults.standard.set(allowed && verified, forKey: "verified")
         message =
             verified ? "Movement verified." : "Couldn’t verify movement. Keep the pointer still and retry."
     }
@@ -222,7 +222,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, Obse
     @objc func toggle() {
         let result = handle(Command(verb: .toggle))
         if let error = result.error {
-            message = error
+            message = ready ? error : ""
             show()
         }
     }
@@ -264,7 +264,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, Obse
         if let error = configError ?? restriction() { return Status(error: error) }
         if updating { return Status(error: "Homebrew upgrade in progress.") }
         guard !locked && !screenLocked() else { return Status(error: "Unlock the screen first.") }
-        guard ready else { return Status(error: "Complete pointer setup in the menu bar first.") }
+        guard ready else { return Status(error: "Run Test pointer movement in the CursorAwake menu.") }
         let duration = request.minutes ?? minutes
         guard (0...1440).contains(duration) else { return Status(error: "Invalid duration.") }
         guard session.start(seconds: duration == 0 ? .infinity : Double(duration * 60), config: config) else {
@@ -319,7 +319,9 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, Obse
         let current = hasPointerAccess()
         guard current != allowed else { return }
         allowed = current
-        if !allowed {
+        if allowed {
+            if !running && !verified { message = "" }
+        } else {
             verified = false
             UserDefaults.standard.removeObject(forKey: "verified")
             if running && config.awakeOnly == 0 { finish("Pointer access revoked.") }

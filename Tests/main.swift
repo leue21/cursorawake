@@ -15,6 +15,20 @@ for origin in [-1920, 0, 1920] {
     }
 }
 
+let startPoint = CGPoint.zero
+let endPoint = CGPoint(x: 20, y: 0)
+var samples = 0
+let delayed = observeMovement(from: startPoint, to: endPoint, returning: false) {
+    samples += 1
+    return samples < 7 ? startPoint : endPoint
+}
+assert(delayed == .verified)
+assert(observeMovement(from: startPoint, to: endPoint, returning: false) { startPoint } == .outward)
+assert(observeMovement(from: endPoint, to: startPoint, returning: true) { endPoint } == .returning)
+assert(observeMovement(from: startPoint, to: endPoint, returning: false) { nil } == .unreadable)
+assert(
+    observeMovement(from: startPoint, to: endPoint, returning: false) { CGPoint(x: 3, y: 4) } == .interrupted)
+
 func testConfig() throws {
     let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     let file = dir.appendingPathComponent("config.toml")

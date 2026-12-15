@@ -213,10 +213,15 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, Obse
     }
 
     func test() {
-        verified = verifyMovement(distance: 20)
+        let result = verifyMovement(distance: 20, preview: true)
+        refreshAccess()
+        verified = result == .verified
         UserDefaults.standard.set(allowed && verified, forKey: "verified")
-        message =
-            verified ? "Movement verified." : "Couldn’t verify movement. Keep the pointer still and retry."
+        if result == .outward && !allowed {
+            message = "macOS reports no access to post mouse events. Request pointer access and retry."
+        } else {
+            message = result.rawValue
+        }
     }
 
     @objc func toggle() {

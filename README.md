@@ -29,9 +29,9 @@ open -a CursorAwake
 
 If Homebrew asks you to trust the tap, review the cask above. To trust just this cask, run `brew trust --cask leue21/tap/cursorawake` and retry the install.
 
-**Prefer a ZIP?** [Download CursorAwake 0.2.2](https://github.com/leue21/cursorawake/releases/download/v0.2.2/CursorAwake-0.2.2-arm64.zip) and its [SHA-256 checksum](https://github.com/leue21/cursorawake/releases/download/v0.2.2/CursorAwake-0.2.2-arm64.zip.sha256). Run `shasum -a 256 -c CursorAwake-0.2.2-arm64.zip.sha256` in the download directory. Extract the ZIP and keep the app beside the CLI or move the app to Applications.
+**Prefer a ZIP?** [Download CursorAwake 0.2.3](https://github.com/leue21/cursorawake/releases/download/v0.2.3/CursorAwake-0.2.3-arm64.zip) and its [SHA-256 checksum](https://github.com/leue21/cursorawake/releases/download/v0.2.3/CursorAwake-0.2.3-arm64.zip.sha256). Run `shasum -a 256 -c CursorAwake-0.2.3-arm64.zip.sha256` in the download directory. Extract the ZIP and keep the app beside the CLI or move the app to Applications.
 
-Version 0.2.2 is ad hoc signed and has not been notarized by Apple. Gatekeeper may block downloaded builds. You can also [build from source](#build-from-source).
+Version 0.2.3 is ad hoc signed and has not been notarized by Apple. Gatekeeper may block downloaded builds. You can also [build from source](#build-from-source).
 
 ## Your first session
 
@@ -148,7 +148,7 @@ Use a logged-in macOS session for UI tests. Tests use temporary config files. Th
 
 ## Distribution
 
-The CI workflow checks and packages changes without publishing. The signed release workflow is manually triggered on the version tag, for example `v0.2.2`. It requires a GitHub environment named `release` with secrets `P12_BASE64` (Developer ID Application identity), `P12_PASSWORD`, `APPLE_ID`, `TEAM_ID` and `APP_PASSWORD` (app-specific). It prepares a GitHub draft release. Update both bundle version fields before tagging a new version.
+The CI workflow checks and packages changes without publishing. The signed release workflow is manually triggered on the version tag, for example `v0.2.3`. It requires a GitHub environment named `release` with secrets `P12_BASE64` (Developer ID Application identity), `P12_PASSWORD`, `APPLE_ID`, `TEAM_ID` and `APP_PASSWORD` (app-specific). It prepares a GitHub draft release. Update both bundle version fields before tagging a new version.
 
 For local distribution builds use `make RELEASE_IDENTITY="Developer ID Application" NOTARY_PROFILE=CursorAwake release` with a configured notarytool profile. The package script submits the ZIP, staples the app, verifies the extracted signatures, minimum OS and Gatekeeper assessment, and calculates the final checksum. The arm64 cask uses `GITHUB_REPOSITORY` or defaults to `leue21/cursorawake`.
 
